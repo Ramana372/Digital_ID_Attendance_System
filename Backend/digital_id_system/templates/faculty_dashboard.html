@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}Faculty Dashboard{% endblock %}
+{% block content %}
+<div class="bg-white p-6 rounded shadow">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-semibold">Welcome, {{ faculty_name }}</h2>
+        <a href="{% url 'faculty_profile' %}" class="text-sm text-indigo-600">Edit Profile</a>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+        <div class="p-4 bg-gray-50 rounded">
+            <h4 class="font-semibold mb-3">Take Attendance</h4>
+            <form method="POST" class="space-y-3">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm">Branch</label>
+                    <select name="branch" class="w-full p-2 border rounded">
+                        {% for b in branches %}
+                            <option value="{{ b }}">{{ b }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm">Year</label>
+                    <select name="year" class="w-full p-2 border rounded">
+                        {% for y in years %}
+                            <option value="{{ y }}">{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm">Section</label>
+                    <select name="section" class="w-full p-2 border rounded">
+                        {% for s in sections %}
+                            <option value="{{ s }}">{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm">Period</label>
+                    <select name="period" class="w-full p-2 border rounded">
+                        {% for p in periods %}
+                            <option value="{{ p }}">{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm">Student Registration Number</label>
+                    <input type="text" name="registration_id" class="w-full p-2 border rounded" placeholder="Enter Registration Number">
+                </div>
+                <div>
+                    <label class="block text-sm">Faculty UID</label>
+                    <input type="text" name="uid" class="w-full p-2 border rounded" placeholder="Enter Faculty UID">
+                </div>
+                <div class="mt-2">
+                    <label class="block text-sm font-medium mb-1">Live Face Recognition</label>
+                    <div class="flex flex-col items-center">
+                        <video id="webcam" width="240" height="180" autoplay playsinline class="rounded border" style="display:none;"></video>
+                        <canvas id="snapshot" width="240" height="180" style="display:none;"></canvas>
+                        <button type="button" id="startCameraBtn" class="mt-2 bg-blue-600 text-white px-3 py-1 rounded">Turn On Camera</button>
+                        <button type="button" id="captureBtn" class="mt-2 bg-green-600 text-white px-3 py-1 rounded" style="display:none;">Capture Face</button>
+                        <input type="hidden" name="face_image_data" id="face_image_data">
+                        <img id="previewImg" src="#" alt="Preview" style="display:none; margin-top:8px; border-radius:8px; width:120px;">
+                    </div>
+                </div>
+                <div>
+                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded">Submit Attendance</button>
+                </div>
+            </form>
+        </div>
+        <script>
+        // Live webcam capture logic with turn on button
+        const video = document.getElementById('webcam');
+        const canvas = document.getElementById('snapshot');
+        const startCameraBtn = document.getElementById('startCameraBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const faceImageData = document.getElementById('face_image_data');
+        const previewImg = document.getElementById('previewImg');
+        let stream = null;
+        startCameraBtn.onclick = function() {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function(s) {
+                        stream = s;
+                        video.srcObject = stream;
+                        video.style.display = 'block';
+                        captureBtn.style.display = 'inline-block';
+                        startCameraBtn.style.display = 'none';
+                        video.play();
+                    });
+            }
+        };
+        captureBtn.onclick = function() {
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/png');
+            faceImageData.value = dataUrl;
+            previewImg.src = dataUrl;
+            previewImg.style.display = 'block';
+        };
+        </script>
+
+        <div class="p-4 bg-gray-50 rounded">
+            <h4 class="font-semibold mb-3">Quick Actions</h4>
+            <ul class="space-y-2">
+                <li><a href="{% url 'searchattendence' %}" class="text-indigo-600">Search Attendance Records</a></li>
+                <li><a href="{% url 'faculty_profile' %}" class="text-indigo-600">Update Profile</a></li>
+                <li><a href="{% url 'logout' %}" class="text-red-600">Logout</a></li>
+            </ul>
+        </div>
+        <div class="md:col-span-2 p-4 bg-white rounded shadow mt-6">
+            <h4 class="font-semibold mb-3">Today's Attendance Records</h4>
+            {% if today_attendance %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="px-2 py-1">Date</th>
+                            <th class="px-2 py-1">Time</th>
+                            <th class="px-2 py-1">Faculty</th>
+                            <th class="px-2 py-1">Student ID</th>
+                            <th class="px-2 py-1">Name</th>
+                            <th class="px-2 py-1">Branch</th>
+                            <th class="px-2 py-1">Year</th>
+                            <th class="px-2 py-1">Section</th>
+                            <th class="px-2 py-1">Period</th>
+                            <th class="px-2 py-1">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in today_attendance %}
+                        <tr class="border-t">
+                            <td class="px-2 py-1">{{ a.date|date:"M. d, Y" }}</td>
+                            <td class="px-2 py-1">{{ a.time|time:"P" }}</td>
+                            <td class="px-2 py-1">{{ a.faculty.user.get_full_name }}</td>
+                            <td class="px-2 py-1">{{ a.student.registration_id }}</td>
+                            <td class="px-2 py-1">{{ a.student.user.first_name }} {{ a.student.user.last_name }}</td>
+                            <td class="px-2 py-1">{{ a.branch }}</td>
+                            <td class="px-2 py-1">{{ a.year }}</td>
+                            <td class="px-2 py-1">{{ a.section }}</td>
+                            <td class="px-2 py-1">{{ a.period }}</td>
+                            <td class="px-2 py-1">
+                                {% if a.status == 'Present' %}
+                                    <span class="px-2 py-1 rounded bg-green-100 text-green-800">Present</span>
+                                {% else %}
+                                    <span class="px-2 py-1 rounded bg-red-100 text-red-800">Absent</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="10" class="p-4 text-center text-gray-400">No attendance records for today.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="text-gray-500">No attendance data for today. Mark attendance to see status.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
