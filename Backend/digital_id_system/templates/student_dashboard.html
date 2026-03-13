@@ -51,12 +51,9 @@
             <th class="px-2 py-1">Date</th>
             <th class="px-2 py-1">Time</th>
             <th class="px-2 py-1">Faculty</th>
-            <th class="px-2 py-1">Student ID</th>
-            <th class="px-2 py-1">Branch</th>
-            <th class="px-2 py-1">Year</th>
-            <th class="px-2 py-1">Section</th>
-            <th class="px-2 py-1">Period</th>
+            <th class="px-2 py-1">Course</th>
             <th class="px-2 py-1">Status</th>
+            <th class="px-2 py-1">Marked By</th>
           </tr>
         </thead>
         <tbody>
@@ -64,12 +61,8 @@
           <tr class="border-t">
             <td class="px-2 py-1">{{ a.date|date:"M. d, Y" }}</td>
             <td class="px-2 py-1">{{ a.time|time:"P" }}</td>
-            <td class="px-2 py-1">{{ a.faculty.user.get_full_name }}</td>
-            <td class="px-2 py-1">{{ a.student.registration_id }}</td>
-            <td class="px-2 py-1">{{ a.branch }}</td>
-            <td class="px-2 py-1">{{ a.year }}</td>
-            <td class="px-2 py-1">{{ a.section }}</td>
-            <td class="px-2 py-1">{{ a.period }}</td>
+            <td class="px-2 py-1">{{ a.faculty.first_name }} {{ a.faculty.last_name }}</td>
+            <td class="px-2 py-1">{{ a.course.course_name }}</td>
             <td class="px-2 py-1">
               {% if a.status == 'Present' %}
                 <span class="px-2 py-1 rounded bg-green-100 text-green-800">Present</span>
@@ -77,9 +70,10 @@
                 <span class="px-2 py-1 rounded bg-red-100 text-red-800">Absent</span>
               {% endif %}
             </td>
+            <td class="px-2 py-1">{{ a.marked_by }}</td>
           </tr>
           {% empty %}
-          <tr><td class="p-4 text-center" colspan="9">No attendance records found.</td></tr>
+          <tr><td class="p-4 text-center" colspan="6">No attendance records found.</td></tr>
           {% endfor %}
         </tbody>
       </table>

@@ -8,11 +8,11 @@ class AttendenceFilter(django_filters.FilterSet):
         lookup_expr='exact',
         widget=forms.DateInput(attrs={'type': 'date'})
     )
-    branch = django_filters.CharFilter(field_name='branch', lookup_expr='icontains')
-    year = django_filters.CharFilter(field_name='year', lookup_expr='icontains')
-    section = django_filters.CharFilter(field_name='section', lookup_expr='icontains')
-    Student_ID = django_filters.CharFilter(field_name='Student_ID', lookup_expr='icontains')
+    status = django_filters.CharFilter(field_name='status', lookup_expr='icontains')
+    student = django_filters.CharFilter(field_name='student__registration_id', lookup_expr='icontains')
+    course = django_filters.CharFilter(field_name='course__course_id', lookup_expr='icontains')
 
     class Meta:
         model = Attendance
-        fields = ['date', 'branch', 'year', 'section', 'Student_ID', 'period']
+        fields = ['date', 'status', 'student', 'course']
+

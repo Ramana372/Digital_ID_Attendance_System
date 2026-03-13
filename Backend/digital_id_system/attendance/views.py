@@ -97,7 +97,7 @@ from django.views.decorators.csrf import csrf_exempt
 from datetime import date
 
 from .forms import CreateStudentForm, FacultyForm
-from .models import Student, Attendance,Faculty
+from .models import Student, Attendance, Faculty, Course
 from .filters import AttendenceFilter
 try:
     from .recognizer import Recognizer
@@ -261,6 +261,9 @@ def facultyDashboard(request):
     years = [y[0] for y in Student.YEAR]
     sections = ['A', 'B', 'C', 'D']
     periods = ['1','2','3','4','5','6','7','8']
+    
+    # Get faculty courses
+    faculty_courses = Course.objects.filter(faculty=faculty)
 
     attendance_summary = None
     today_attendance = None
@@ -274,15 +277,52 @@ def facultyDashboard(request):
         year = request.POST.get('year')
         section = request.POST.get('section')
         period = request.POST.get('period')
+        registration_id = request.POST.get('registration_id')
+        uid = request.POST.get('uid')
         face_image_data = request.POST.get('face_image_data')
 
         selected = {'branch': branch, 'year': year, 'section': section, 'period': period}
 
-        # Check already marked
-        if Attendance.objects.filter(date=date.today(), branch=branch, year=year, section=section, period=period, faculty=faculty).exists():
-            messages.error(request, "Attendance already recorded for this class today.")
+        # Find or create a course for this class
+        course, created = Course.objects.get_or_create(
+            faculty=faculty,
+            branch=branch,
+            year=year,
+            section=section,
+            defaults={
+                'course_id': f"{branch}-{year}-{section}-P{period}",
+                'course_name': f"{branch} Year {year} Section {section}"
+            }
+        )
+
+        # Check if manual attendance (registration_id provided)
+        if registration_id:
+            try:
+                student = Student.objects.get(registration_id=registration_id)
+                # Check if already marked today
+                existing = Attendance.objects.filter(
+                    student=student,
+                    course=course,
+                    date=now.date()
+                ).first()
+                
+                if existing:
+                    messages.warning(request, f"Attendance for {student.registration_id} already marked today.")
+                else:
+                    Attendance.objects.create(
+                        faculty=faculty,
+                        student=student,
+                        course=course,
+                        date=now.date(),
+                        time=now.time(),
+                        status='Present',
+                        marked_by='Manual'
+                    )
+                    messages.success(request, f"Attendance marked for {student.registration_id}")
+            except Student.DoesNotExist:
+                messages.error(request, f"Student {registration_id} not found.")
         else:
-            # Fetch students correctly (CASE-INSENSITIVE)
+            # Bulk attendance for the class
             students = Student.objects.filter(
                 branch__iexact=branch,
                 year__iexact=year,
@@ -292,36 +332,39 @@ def facultyDashboard(request):
             # Recognition result (default no recognition)
             recognized = []
 
-            if Recognizer and face_image_data:
+            if face_image_data:
+                # Face recognition logic here
                 try:
-                    recognized = Recognizer(selected)  # Should return list of reg IDs
+                    # recognized = Recognizer(face_image_data)
+                    pass
                 except:
                     recognized = []
 
+            marked_count = 0
             for student in students:
-                Attendance.objects.create(
-                    faculty=faculty,
-                    student=student,
-                    date=now.date(),
-                    time=now.time(),
-                    branch=branch,
-                    year=year,
-                    section=section,
-                    period=period,
-                    status='Present' if student.registration_id in recognized else 'Absent'
-                )
+                # Check if already marked
+                if not Attendance.objects.filter(student=student, course=course, date=now.date()).exists():
+                    Attendance.objects.create(
+                        faculty=faculty,
+                        student=student,
+                        course=course,
+                        date=now.date(),
+                        time=now.time(),
+                        status='Present' if student.registration_id in recognized else 'Absent',
+                        marked_by='AI' if recognized else 'Manual'
+                    )
+                    marked_count += 1
 
-            messages.success(request, "Attendance recorded successfully.")
+            if marked_count > 0:
+                messages.success(request, f"Attendance recorded for {marked_count} students.")
+            else:
+                messages.info(request, "All students already marked for today.")
 
         # Load today's attendance table
         today_attendance = Attendance.objects.filter(
-            date=date.today(),
-            branch=branch,
-            year=year,
-            section=section,
-            period=period,
-            faculty=faculty
-        ).select_related('student', 'student__user')
+            course=course,
+            date=date.today()
+        ).select_related('student', 'faculty')
 
         present = today_attendance.filter(status='Present').count()
         total = today_attendance.count()
@@ -341,6 +384,7 @@ def facultyDashboard(request):
         'years': years,
         'sections': sections,
         'periods': periods,
+        'faculty_courses': faculty_courses,
         'attendance_summary': attendance_summary,
         'today_attendance': today_attendance,
         'selected': selected
@@ -489,6 +533,23 @@ def view_faculty(request):
     faculties = Faculty.objects.all()
     return render(request, 'faculty.html', {'faculties': faculties})
 
+# Courses
+@csrf_protect
+def add_course(request):
+    from .forms import CourseForm
+    if request.method == "POST":
+        form = CourseForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('view_courses')
+    else:
+        form = CourseForm()
+    return render(request, 'add_course.html', {'form': form})
+
+def view_courses(request):
+    courses = Course.objects.all().select_related('faculty')
+    return render(request, 'courses.html', {'courses': courses})
+
 # Attendance
 def view_attendance(request):
     search = request.GET.get('search', '').strip()
@@ -511,3 +572,70 @@ def view_attendance(request):
         'search': search,
         'filtered': filtered,
     })
+
+# Faculty Home Page
+@login_required(login_url='login')
+def faculty_home(request):
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+    except Faculty.DoesNotExist:
+        return redirect('home')
+    
+    # Get statistics
+    total_students = Student.objects.count()
+    today_classes = 0  # Can be calculated based on schedule if available
+    today_attendance_count = Attendance.objects.filter(
+        faculty=faculty,
+        date=date.today()
+    ).count()
+    total_courses = Course.objects.filter(faculty=faculty).count()
+    
+    # Get recent attendance records
+    recent_attendance = Attendance.objects.filter(
+        faculty=faculty
+    ).select_related('student').order_by('-date', '-time')[:10]
+    
+    context = {
+        'faculty_name': faculty.first_name + ' ' + faculty.last_name,
+        'total_students': total_students,
+        'today_classes': today_classes,
+        'today_attendance_count': today_attendance_count,
+        'total_courses': total_courses,
+        'recent_attendance': recent_attendance,
+        'current_date': date.today(),
+    }
+    return render(request, 'faculty_home.html', context)
+
+# Student Home Page
+@login_required(login_url='login')
+def student_home(request):
+    try:
+        student = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        return redirect('home')
+    
+    # Get attendance statistics
+    attendances = Attendance.objects.filter(student=student)
+    present_count = attendances.filter(status__iexact='Present').count()
+    absent_count = attendances.filter(status__iexact='Absent').count()
+    total_classes = attendances.count()
+    
+    percentage = (present_count / total_classes * 100) if total_classes > 0 else 0
+    
+    # Get recent attendance records
+    recent_attendances = attendances.select_related('faculty').order_by('-date', '-time')[:10]
+    
+    context = {
+        'student': student,
+        'percentage': percentage,
+        'present_count': present_count,
+        'absent_count': absent_count,
+        'total_classes': total_classes,
+        'recent_attendances': recent_attendances,
+        'attendance_summary': {
+            'present': present_count,
+            'absent': absent_count,
+            'total': total_classes
+        }
+    }
+    return render(request, 'student_home.html', context)

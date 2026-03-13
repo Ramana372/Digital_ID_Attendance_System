@@ -1,0 +1,23 @@
+INFO 2026-02-22 01:45:16,267 web3_connection 20800 1196 ABI loaded successfully from C:\Users\hp\OneDrive\Desktop\certificates\CV\Research papers\Capstone\Backend\digital_id_system\blockchain\abi.json
+INFO 2026-02-22 01:45:16,268 web3_connection 20800 1196 Attempting to connect to Ganache at http://127.0.0.1:7545
+INFO 2026-02-22 01:45:16,277 web3_connection 20800 1196 Successfully connected to Ganache. Network ID: 5777
+INFO 2026-02-22 01:45:16,328 web3_connection 20800 1196 Contract initialized at 0xDa0c9a811f7851Deb38A66889D5510789DbBCd05
+INFO 2026-02-22 01:45:16,328 web3_connection 20800 1196 Web3 connection module loaded successfully
+INFO 2026-02-22 01:51:23,648 web3_connection 11904 11616 ABI loaded successfully from C:\Users\hp\OneDrive\Desktop\certificates\CV\Research papers\Capstone\Backend\digital_id_system\blockchain\abi.json
+INFO 2026-02-22 01:51:23,692 web3_connection 11904 11616 Attempting to connect to Ganache at http://127.0.0.1:7545
+INFO 2026-02-22 01:51:23,702 web3_connection 11904 11616 Successfully connected to Ganache. Network ID: 5777
+INFO 2026-02-22 01:51:23,716 web3_connection 11904 11616 Contract initialized at 0xDa0c9a811f7851Deb38A66889D5510789DbBCd05
+INFO 2026-02-22 01:51:23,716 web3_connection 11904 11616 Web3 connection module loaded successfully
+DEBUG 2026-02-22 01:51:23,779 blockchain_operations 11904 11616 Generated hash for 21CS_TEST_001: 27d3f3a9b29bce68af5c9041ddbae0488a0f6cab874e9b408cf5e4f0bf3db963
+INFO 2026-02-22 01:51:54,746 web3_connection 17864 21872 ABI loaded successfully from C:\Users\hp\OneDrive\Desktop\certificates\CV\Research papers\Capstone\Backend\digital_id_system\blockchain\abi.json
+INFO 2026-02-22 01:51:54,747 web3_connection 17864 21872 Attempting to connect to Ganache at http://127.0.0.1:7545
+INFO 2026-02-22 01:51:54,753 web3_connection 17864 21872 Successfully connected to Ganache. Network ID: 5777
+INFO 2026-02-22 01:51:54,763 web3_connection 17864 21872 Contract initialized at 0xDa0c9a811f7851Deb38A66889D5510789DbBCd05
+INFO 2026-02-22 01:51:54,763 web3_connection 17864 21872 Web3 connection module loaded successfully
+DEBUG 2026-02-22 01:51:54,780 blockchain_operations 17864 21872 Generated hash for 21CS_TEST_001: ef3129a9e77f4d426a0921967c77a651786fec3982587238d3221c35b165d995
+DEBUG 2026-02-22 01:51:54,842 blockchain_operations 17864 21872 Generated hash for 21CS_TEST_001: e83c9fe12d8747f58b731f9db2fdaf0784a7eee9933e926ebc5a79e41b9a2c88
+INFO 2026-02-22 01:51:54,842 blockchain_operations 17864 21872 Storing attendance on blockchain for 21CS_TEST_001
+DEBUG 2026-02-22 01:51:54,846 blockchain_operations 17864 21872 Using account: 0x31fE1cb39468b5e1237C88f8E1bC26C9B058875b
+DEBUG 2026-02-22 01:51:54,857 blockchain_operations 17864 21872 Transaction built. Gas estimate: 3000000
+INFO 2026-02-22 01:51:55,036 blockchain_operations 17864 21872 Transaction sent: 0x9e7ce009e4ef068c48a0f22e16f9370d9548bb10b8cb0bb32152f0c8b3b3cace
+INFO 2026-02-22 01:51:55,040 blockchain_operations 17864 21872 Attendance stored successfully. TxHash: 0x9e7ce009e4ef068c48a0f22e16f9370d9548bb10b8cb0bb32152f0c8b3b3cace, Block: 5, Gas Used: 186215

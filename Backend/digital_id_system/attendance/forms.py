@@ -2,7 +2,7 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
-from .models import Student, Faculty
+from .models import Student, Faculty, Course
 
 # Admin form for full student details (user + profile)
 class AdminStudentForm(forms.Form):
@@ -48,6 +48,17 @@ class FacultyForm(forms.ModelForm):
     class Meta:
         model = Faculty
         fields = ['uid', 'first_name', 'last_name', 'email', 'phone', 'profile_pic']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for visible in self.visible_fields():
+            visible.field.widget.attrs['class'] = 'form-control'
+
+
+class CourseForm(forms.ModelForm):
+    class Meta:
+        model = Course
+        fields = ['course_id', 'course_name', 'faculty', 'branch', 'year', 'section']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

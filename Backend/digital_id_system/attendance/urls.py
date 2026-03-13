@@ -28,6 +28,8 @@ urlpatterns = [
     path('view-students/', views.view_students, name='view_students'),
     path('add-faculty/', views.add_faculty, name='add_faculty'),
     path('view-faculty/', views.view_faculty, name='view_faculty'),
+    path('add-course/', views.add_course, name='add_course'),
+    path('view-courses/', views.view_courses, name='view_courses'),
     path('view-attendance/', views.view_attendance, name='view_attendance'),
 
     path('face-recognition/', views.face_recognition_attendance, name='face_recognition_attendance'),

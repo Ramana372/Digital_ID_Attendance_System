@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-02-22T01:14:26.957982",
+  "checks": {
+    "Database Connectivity": {
+      "status": "ERROR",
+      "message": "Unexpected error: 'sqlite3.Connection' object has no attribute 'ping'"
+    },
+    "Django Models": {
+      "status": "PASSED",
+      "message": "All models loaded successfully",
+      "statistics": {
+        "students": 1,
+        "faculty": 1,
+        "courses": 1,
+        "attendance_records": 0
+      }
+    },
+    "Face Recognition System": {
+      "status": "FAILED",
+      "message": "Required library missing: No module named 'numpy.version'"
+    },
+    "Web3/Ganache Connection": {
+      "status": "FAILED",
+      "message": "Web3 library not installed: No module named 'blockchain'"
+    },
+    "Media Directories": {
+      "status": "CREATED",
+      "message": "Media root: C:\\Users\\hp\\OneDrive\\Desktop\\certificates\\CV\\Research papers\\Capstone\\Backend\\digital_id_system\\media",
+      "created_directories": [
+        "C:\\Users\\hp\\OneDrive\\Desktop\\certificates\\CV\\Research papers\\Capstone\\Backend\\digital_id_system\\media\\Face_Data"
+      ]
+    },
+    "Static Files Configuration": {
+      "status": "PASSED",
+      "message": "Static files configured",
+      "static_url": "/static/",
+      "static_directories": [
+        "C:\\Users\\hp\\OneDrive\\Desktop\\certificates\\CV\\Research papers\\Capstone\\Backend\\digital_id_system\\static"
+      ]
+    },
+    "Django REST Framework": {
+      "status": "PASSED",
+      "message": "REST Framework configured",
+      "authentication": [
+        "rest_framework.authentication.SessionAuthentication"
+      ],
+      "page_size": 20
+    },
+    "CORS Configuration": {
+      "status": "PASSED",
+      "message": "CORS configured",
+      "allowed_origins": [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+      ],
+      "credentials_allowed": true
+    }
+  },
+  "overall_status": "PASSED_WITH_WARNINGS"
+}
